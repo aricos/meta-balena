@@ -128,6 +128,18 @@ BALENA_BOOT_FS = "${WORKDIR}/${BALENA_BOOT_FS_LABEL}.img"
 BALENA_ROOTB_FS = "${WORKDIR}/${BALENA_ROOTB_FS_LABEL}.img"
 BALENA_STATE_FS ?= "${WORKDIR}/${BALENA_STATE_FS_LABEL}.img"
 
+# docker import/save runs on the build host, so without an explicit platform the
+# generated hostapp image is stamped with the host architecture (for example
+# amd64 on an x86 builder) instead of the target device architecture.
+BALENA_DOCKER_PLATFORM:armv5 = "linux/arm/v5"
+BALENA_DOCKER_PLATFORM:armv6 = "linux/arm/v5"
+BALENA_DOCKER_PLATFORM:armv7a = "linux/arm/v7"
+BALENA_DOCKER_PLATFORM:armv7ve = "linux/arm/v7"
+BALENA_DOCKER_PLATFORM:aarch64 = "linux/arm64"
+BALENA_DOCKER_PLATFORM:x86 = "linux/i386"
+BALENA_DOCKER_PLATFORM:x86-64 = "linux/amd64"
+BALENA_DOCKER_PLATFORM:intel-quark = "linux/i386"
+
 # balenaos-img depends on the rootfs image
 IMAGE_TYPEDEP:balenaos-img = "${BALENA_ROOT_FSTYPE}"
 do_image_balenaos_img[depends] = " \
@@ -386,7 +398,7 @@ do_rootfs[vardeps] += "BALENA_BOOT_PARTITION_FILES"
 
 # XXX(petrosagg): This should be eventually implemented using a docker-native daemon
 IMAGE_CMD:docker () {
-    DOCKER_IMAGE=$(${IMAGE_CMD_TAR} -cv -C ${IMAGE_ROOTFS} . | DOCKER_API_VERSION=${BALENA_API_VERSION} docker import -)
+    DOCKER_IMAGE=$(${IMAGE_CMD_TAR} -cv -C ${IMAGE_ROOTFS} . | DOCKER_API_VERSION=${BALENA_API_VERSION} docker import --platform ${BALENA_DOCKER_PLATFORM} -)
     DOCKER_API_VERSION=${BALENA_API_VERSION} docker save ${DOCKER_IMAGE} > ${BALENA_DOCKER_IMG}
 }
 

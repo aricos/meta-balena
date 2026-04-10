@@ -16,6 +16,7 @@ python () {
     if not poky:
         return
     board_version_path = os.path.join(poky[0], '../../../', 'VERSION')
+    bb.parse.mark_dependency(d, board_version_path)
 
     # Set HOSTOS_VERSION
     try:
